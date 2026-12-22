@@ -49,7 +49,7 @@ footer{text-align:center;color:var(--soft);font-size:.83rem;margin:16px 0}
 let ctx={}, lang="ar";
 const L=(a,e)=>lang==="ar"?a:e;
 const label=k=>lang==="en"?k[0].toUpperCase()+k.slice(1):({burger:"برجر",pizza:"بيتزا",chicken:"دجاج",mixed:"مشكل",kabsa:"كبسة",salad:"سلطة",coffee:"قهوة"})[k]||WORDS[k].split("|")[0];
-const WORDS={"burger": "برجر|همبرقر", "pizza": "بيتزا", "chicken": "دجاج|بروست", "mixed": "مشكل", "pasta": "باستا|مكرونه|معكرونه", "shawarma": "شاورما|shawerma", "kabsa": "كبسه|رز|مندي", "grill": "مشويات|كباب|مشوي|kebab", "seafood": "بحري|سمك|روبيان|fish|shrimp", "sushi": "سوشي", "salad": "سلطه", "sandwich": "ساندويتش|سندويش", "breakfast": "فطور|فول", "dessert": "حلا|حلى|حلويات|كيك|sweet", "coffee": "قهوه|لاتيه|latte", "juice": "عصير|عصاير", "indian": "هندي|برياني|biryani", "chinese": "صيني|نودلز|noodle", "healthy": "صحي|دايت|diet"};
+const WORDS={"burger": "برجر|همبرقر", "pizza": "بيتزا", "chicken": "دجاج|بروست", "mixed": "مشكل", "pasta": "باستا|مكرونه|معكرونه", "shawarma": "شاورما|shawerma", "kabsa": "كبسه|(?<![ء-ي])(?:ال)?رز(?![ء-ي])|مندي", "grill": "مشويات|كباب|مشوي|kebab", "seafood": "بحري|سمك|روبيان|fish|shrimp", "sushi": "سوشي", "salad": "سلطه", "sandwich": "ساندويتش|سندويش", "breakfast": "فطور|فول", "dessert": "حلى|حلا(?!ل)|حلويات|كيك|sweet", "coffee": "قهوه|لاتيه|latte", "juice": "عصير|عصاير", "indian": "هندي|برياني|biryani", "chinese": "صيني|نودلز|noodle", "healthy": "صحي|دايت|diet"};
 
 function demoAgent(text,meals){
   const t=text.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[أإآ]/g,"ا").toLowerCase();
@@ -60,21 +60,22 @@ function demoAgent(text,meals){
   const food=Object.keys(WORDS).find(k=>norm(t).includes(k)||new RegExp(norm(WORDS[k])).test(norm(t))); if(food)n.food=food;
   const pf=[["HungerStation",/hunger|هنقر/],["Jahez",/jahez|جاهز/],["Mrsool",/mrsool|مرسول/]].filter(x=>has(x[1])).map(x=>x[0]); if(pf.length)n.platforms=pf;
   const b=t.match(/(?:under|below|budget|اقل من|تحت|ميزاني\S*)\D{0,8}(\d+)/); if(b)n.budget=+b[1]; else{const s=t.match(/(\d+)\s*(?:ريال|sar|sr)/); if(s)n.budget=+s[1];}
-  if(has(/two people|for 2|شخصين/))n.people=2;
+  const pc=t.match(/(\d{1,2})\s*(?:اشخاص|انفار|people|persons)/), pw=["ثلاث","اربع","خمس"].findIndex(w=>new RegExp(w+"[هة]? *(?:اشخاص|انفار)").test(t));
+  if(pc&&+pc[1]>0)n.people=+pc[1]; else if(pw>=0)n.people=pw+3; else if(has(/two people|for (2|two)\b(?!\s*(?:sar|sr))|شخصين/))n.people=2;
   if(has(/(5|five|خمس) ?(star|نجوم)/))n.min=5; else if(has(/high.*rat|best rat|top rat|تقييم/))n.min=4.5;
   if(has(/deal|offer|discount|عرض|عروض|خصم/))n.sort="offers";
   else if(has(/deliver|توصيل/))n.sort="delivery";
   else if(has(/cheap|price|ارخص|سعر/))n.sort="total";
   else if(n.min)n.sort="rating";
   if(!Object.keys(n).length) return {text:say("ما عرفت الصنف. المتوفر: "+Object.values(WORDS).map(w=>w.split("|")[0]).join("، ")+". أو اذكر ميزانيتك.","I didn't recognise that dish. Available: "+Object.keys(WORDS).map(label).join(", ")+". Or tell me your budget."),items:[]};
-  const follow=has(/^\s*(و|طيب|what about|and\b|how about)/);
+  const follow=has(/^\s*(و(?!ش|ين)|طيب|what about|and\b|how about)/);
   ctx=follow?{...ctx,...n}:n;
   const q=ctx;
-  let r=meals.map(m=>({...m,total:+(m.price*(1-m.discount/100)+m.delivery).toFixed(2)}))
-    .filter(m=>(!q.food||m.food===q.food)&&(!q.platforms||q.platforms.includes(m.platform))&&(!q.budget||m.total<=q.budget)&&(!q.people||m.serves>=q.people)&&(!q.min||m.rating>=q.min)&&(q.sort!=="offers"||m.discount));
-  r.sort((a,c)=>q.sort==="rating"?c.rating-a.rating||a.total-c.total:q.sort==="offers"?c.discount-a.discount:q.sort==="delivery"?a.delivery-c.delivery:a.total-c.total);
+  let r=meals.map(m=>({...m,qty:Math.ceil((q.people||1)/m.serves),total:+(m.price*Math.ceil((q.people||1)/m.serves)*(1-m.discount/100)+m.delivery).toFixed(2)}))
+    .filter(m=>(!q.food||m.food===q.food)&&(!q.platforms||q.platforms.includes(m.platform))&&(!q.budget||m.total<=q.budget)&&(!q.min||m.rating>=q.min)&&(q.sort!=="offers"||m.discount));
+  r.sort((a,c)=>q.sort==="rating"?c.rating-a.rating||a.total-c.total:q.sort==="offers"?c.discount-a.discount:q.sort==="delivery"?a.delivery-c.delivery||a.total-c.total:a.total-c.total);
   if(!r.length&&q.budget){
-    const near=meals.filter(m=>!q.food||m.food===q.food).map(m=>({...m,total:+(m.price*(1-m.discount/100)+m.delivery).toFixed(2)})).sort((a,c)=>a.total-c.total).slice(0,3);
+    const near=meals.filter(m=>!q.food||m.food===q.food).map(m=>({...m,qty:Math.ceil((q.people||1)/m.serves),total:+(m.price*Math.ceil((q.people||1)/m.serves)*(1-m.discount/100)+m.delivery).toFixed(2)})).sort((a,c)=>a.total-c.total).slice(0,3);
     if(near.length)return {text:say(`ما فيه خيار مطابق ضمن ${q.budget} ريال. هذي أرخص الخيارات للصنف:`,`Nothing matches within ${q.budget} SAR. These are the cheapest for that dish:`),items:near};
   }
   if(!r.length) return {text:say("ما فيه خيار يطابق الشروط في البيانات التجريبية. ترفع الميزانية؟","No sample option matches. Raise the budget?"),items:[]};
@@ -105,7 +106,7 @@ async function send(text){
     if(res.items.length){const g=el("div","cards","",$("log")),low=Math.min(...res.items.map(m=>+m.total));for(const m of res.items){const best=+m.total===low,c=el("article",best?"c best":"c","",g);
       if(best)el("span","tag",L("أقل سعر","Lowest price"),c);
       el("b","",m.restaurant,c);el("div","",m.platform+L("، ",", ")+label(m.food),c);el("div","price",m.total+L(" ريال"," SAR"),c);
-      el("div","",L(`الوجبة ${m.price} + التوصيل ${m.delivery}${m.discount?`، خصم ${m.discount}%`:""}`,`Meal ${m.price} + delivery ${m.delivery}${m.discount?`, ${m.discount}% off`:""}`),c);
+      el("div","",L(`الوجبة ${m.price}${m.qty>1?` × ${m.qty}`:""} + التوصيل ${m.delivery}${m.discount?`، خصم ${m.discount}%`:""}`,`Meal ${m.price}${m.qty>1?` × ${m.qty}`:""} + delivery ${m.delivery}${m.discount?`, ${m.discount}% off`:""}`),c);
       el("div","rate",L(`★ ${m.rating} من 5`,`★ ${m.rating} of 5`),c);
       el("button","choose",L("اختر هذا","Choose this"),c).onclick=()=>{
         g.querySelectorAll(".c").forEach(x=>x.classList.toggle("sel",x===c));
