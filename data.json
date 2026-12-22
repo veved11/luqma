@@ -1,0 +1,576 @@
+{
+ "is_sample": true,
+ "currency": "SAR",
+ "meals": [
+  {
+   "food": "burger",
+   "platform": "Jahez",
+   "restaurant": "Sample A",
+   "price": 22,
+   "delivery": 5,
+   "rating": 3.8,
+   "discount": 15,
+   "serves": 1
+  },
+  {
+   "food": "burger",
+   "platform": "HungerStation",
+   "restaurant": "Sample B",
+   "price": 26,
+   "delivery": 5,
+   "rating": 5.0,
+   "discount": 20,
+   "serves": 1
+  },
+  {
+   "food": "burger",
+   "platform": "Mrsool",
+   "restaurant": "Sample C",
+   "price": 25,
+   "delivery": 8,
+   "rating": 4.4,
+   "discount": 10,
+   "serves": 1
+  },
+  {
+   "food": "pizza",
+   "platform": "Jahez",
+   "restaurant": "Sample D",
+   "price": 40,
+   "delivery": 6,
+   "rating": 4.5,
+   "discount": 25,
+   "serves": 2
+  },
+  {
+   "food": "pizza",
+   "platform": "HungerStation",
+   "restaurant": "Sample E",
+   "price": 35,
+   "delivery": 9,
+   "rating": 4.7,
+   "discount": 10,
+   "serves": 2
+  },
+  {
+   "food": "chicken",
+   "platform": "Jahez",
+   "restaurant": "Sample F",
+   "price": 24,
+   "delivery": 6,
+   "rating": 4.6,
+   "discount": 15,
+   "serves": 1
+  },
+  {
+   "food": "chicken",
+   "platform": "Mrsool",
+   "restaurant": "Sample G",
+   "price": 21,
+   "delivery": 9,
+   "rating": 4.1,
+   "discount": 20,
+   "serves": 1
+  },
+  {
+   "food": "mixed",
+   "platform": "HungerStation",
+   "restaurant": "Sample H",
+   "price": 48,
+   "delivery": 8,
+   "rating": 4.6,
+   "discount": 15,
+   "serves": 2
+  },
+  {
+   "food": "mixed",
+   "platform": "Jahez",
+   "restaurant": "Sample I",
+   "price": 52,
+   "delivery": 6,
+   "rating": 4.8,
+   "discount": 20,
+   "serves": 2
+  },
+  {
+   "food": "pasta",
+   "platform": "Jahez",
+   "restaurant": "Sample Pasta A",
+   "price": 16,
+   "delivery": 4,
+   "rating": 4.0,
+   "discount": 15,
+   "serves": 1
+  },
+  {
+   "food": "pasta",
+   "platform": "HungerStation",
+   "restaurant": "Sample Pasta B",
+   "price": 20,
+   "delivery": 6,
+   "rating": 4.8,
+   "discount": 20,
+   "serves": 1
+  },
+  {
+   "food": "pasta",
+   "platform": "Mrsool",
+   "restaurant": "Sample Pasta C",
+   "price": 18,
+   "delivery": 8,
+   "rating": 4.4,
+   "discount": 10,
+   "serves": 1
+  },
+  {
+   "food": "shawarma",
+   "platform": "Jahez",
+   "restaurant": "Sample Shawarma A",
+   "price": 10,
+   "delivery": 4,
+   "rating": 4.0,
+   "discount": 15,
+   "serves": 1
+  },
+  {
+   "food": "shawarma",
+   "platform": "HungerStation",
+   "restaurant": "Sample Shawarma B",
+   "price": 14,
+   "delivery": 6,
+   "rating": 4.8,
+   "discount": 20,
+   "serves": 1
+  },
+  {
+   "food": "shawarma",
+   "platform": "Mrsool",
+   "restaurant": "Sample Shawarma C",
+   "price": 12,
+   "delivery": 8,
+   "rating": 4.4,
+   "discount": 10,
+   "serves": 1
+  },
+  {
+   "food": "kabsa",
+   "platform": "Jahez",
+   "restaurant": "Sample Kabsa A",
+   "price": 22,
+   "delivery": 4,
+   "rating": 4.0,
+   "discount": 15,
+   "serves": 1
+  },
+  {
+   "food": "kabsa",
+   "platform": "HungerStation",
+   "restaurant": "Sample Kabsa B",
+   "price": 26,
+   "delivery": 6,
+   "rating": 4.8,
+   "discount": 20,
+   "serves": 1
+  },
+  {
+   "food": "kabsa",
+   "platform": "Mrsool",
+   "restaurant": "Sample Kabsa C",
+   "price": 24,
+   "delivery": 8,
+   "rating": 4.4,
+   "discount": 10,
+   "serves": 1
+  },
+  {
+   "food": "grill",
+   "platform": "Jahez",
+   "restaurant": "Sample Grill A",
+   "price": 30,
+   "delivery": 4,
+   "rating": 4.0,
+   "discount": 15,
+   "serves": 1
+  },
+  {
+   "food": "grill",
+   "platform": "HungerStation",
+   "restaurant": "Sample Grill B",
+   "price": 34,
+   "delivery": 6,
+   "rating": 4.8,
+   "discount": 20,
+   "serves": 1
+  },
+  {
+   "food": "grill",
+   "platform": "Mrsool",
+   "restaurant": "Sample Grill C",
+   "price": 32,
+   "delivery": 8,
+   "rating": 4.4,
+   "discount": 10,
+   "serves": 1
+  },
+  {
+   "food": "seafood",
+   "platform": "Jahez",
+   "restaurant": "Sample Seafood A",
+   "price": 34,
+   "delivery": 4,
+   "rating": 4.0,
+   "discount": 15,
+   "serves": 1
+  },
+  {
+   "food": "seafood",
+   "platform": "HungerStation",
+   "restaurant": "Sample Seafood B",
+   "price": 38,
+   "delivery": 6,
+   "rating": 4.8,
+   "discount": 20,
+   "serves": 1
+  },
+  {
+   "food": "seafood",
+   "platform": "Mrsool",
+   "restaurant": "Sample Seafood C",
+   "price": 36,
+   "delivery": 8,
+   "rating": 4.4,
+   "discount": 10,
+   "serves": 1
+  },
+  {
+   "food": "sushi",
+   "platform": "Jahez",
+   "restaurant": "Sample Sushi A",
+   "price": 38,
+   "delivery": 4,
+   "rating": 4.0,
+   "discount": 15,
+   "serves": 1
+  },
+  {
+   "food": "sushi",
+   "platform": "HungerStation",
+   "restaurant": "Sample Sushi B",
+   "price": 42,
+   "delivery": 6,
+   "rating": 4.8,
+   "discount": 20,
+   "serves": 1
+  },
+  {
+   "food": "sushi",
+   "platform": "Mrsool",
+   "restaurant": "Sample Sushi C",
+   "price": 40,
+   "delivery": 8,
+   "rating": 4.4,
+   "discount": 10,
+   "serves": 1
+  },
+  {
+   "food": "salad",
+   "platform": "Jahez",
+   "restaurant": "Sample Salad A",
+   "price": 16,
+   "delivery": 4,
+   "rating": 4.0,
+   "discount": 15,
+   "serves": 1
+  },
+  {
+   "food": "salad",
+   "platform": "HungerStation",
+   "restaurant": "Sample Salad B",
+   "price": 20,
+   "delivery": 6,
+   "rating": 4.8,
+   "discount": 20,
+   "serves": 1
+  },
+  {
+   "food": "salad",
+   "platform": "Mrsool",
+   "restaurant": "Sample Salad C",
+   "price": 18,
+   "delivery": 8,
+   "rating": 4.4,
+   "discount": 10,
+   "serves": 1
+  },
+  {
+   "food": "sandwich",
+   "platform": "Jahez",
+   "restaurant": "Sample Sandwich A",
+   "price": 12,
+   "delivery": 4,
+   "rating": 4.0,
+   "discount": 15,
+   "serves": 1
+  },
+  {
+   "food": "sandwich",
+   "platform": "HungerStation",
+   "restaurant": "Sample Sandwich B",
+   "price": 16,
+   "delivery": 6,
+   "rating": 4.8,
+   "discount": 20,
+   "serves": 1
+  },
+  {
+   "food": "sandwich",
+   "platform": "Mrsool",
+   "restaurant": "Sample Sandwich C",
+   "price": 14,
+   "delivery": 8,
+   "rating": 4.4,
+   "discount": 10,
+   "serves": 1
+  },
+  {
+   "food": "breakfast",
+   "platform": "Jahez",
+   "restaurant": "Sample Breakfast A",
+   "price": 14,
+   "delivery": 4,
+   "rating": 4.0,
+   "discount": 15,
+   "serves": 1
+  },
+  {
+   "food": "breakfast",
+   "platform": "HungerStation",
+   "restaurant": "Sample Breakfast B",
+   "price": 18,
+   "delivery": 6,
+   "rating": 4.8,
+   "discount": 20,
+   "serves": 1
+  },
+  {
+   "food": "breakfast",
+   "platform": "Mrsool",
+   "restaurant": "Sample Breakfast C",
+   "price": 16,
+   "delivery": 8,
+   "rating": 4.4,
+   "discount": 10,
+   "serves": 1
+  },
+  {
+   "food": "dessert",
+   "platform": "Jahez",
+   "restaurant": "Sample Dessert A",
+   "price": 15,
+   "delivery": 4,
+   "rating": 4.0,
+   "discount": 15,
+   "serves": 1
+  },
+  {
+   "food": "dessert",
+   "platform": "HungerStation",
+   "restaurant": "Sample Dessert B",
+   "price": 19,
+   "delivery": 6,
+   "rating": 4.8,
+   "discount": 20,
+   "serves": 1
+  },
+  {
+   "food": "dessert",
+   "platform": "Mrsool",
+   "restaurant": "Sample Dessert C",
+   "price": 17,
+   "delivery": 8,
+   "rating": 4.4,
+   "discount": 10,
+   "serves": 1
+  },
+  {
+   "food": "coffee",
+   "platform": "Jahez",
+   "restaurant": "Sample Coffee A",
+   "price": 11,
+   "delivery": 4,
+   "rating": 4.0,
+   "discount": 15,
+   "serves": 1
+  },
+  {
+   "food": "coffee",
+   "platform": "HungerStation",
+   "restaurant": "Sample Coffee B",
+   "price": 15,
+   "delivery": 6,
+   "rating": 4.8,
+   "discount": 20,
+   "serves": 1
+  },
+  {
+   "food": "coffee",
+   "platform": "Mrsool",
+   "restaurant": "Sample Coffee C",
+   "price": 13,
+   "delivery": 8,
+   "rating": 4.4,
+   "discount": 10,
+   "serves": 1
+  },
+  {
+   "food": "juice",
+   "platform": "Jahez",
+   "restaurant": "Sample Juice A",
+   "price": 9,
+   "delivery": 4,
+   "rating": 4.0,
+   "discount": 15,
+   "serves": 1
+  },
+  {
+   "food": "juice",
+   "platform": "HungerStation",
+   "restaurant": "Sample Juice B",
+   "price": 13,
+   "delivery": 6,
+   "rating": 4.8,
+   "discount": 20,
+   "serves": 1
+  },
+  {
+   "food": "juice",
+   "platform": "Mrsool",
+   "restaurant": "Sample Juice C",
+   "price": 11,
+   "delivery": 8,
+   "rating": 4.4,
+   "discount": 10,
+   "serves": 1
+  },
+  {
+   "food": "indian",
+   "platform": "Jahez",
+   "restaurant": "Sample Indian A",
+   "price": 20,
+   "delivery": 4,
+   "rating": 4.0,
+   "discount": 15,
+   "serves": 1
+  },
+  {
+   "food": "indian",
+   "platform": "HungerStation",
+   "restaurant": "Sample Indian B",
+   "price": 24,
+   "delivery": 6,
+   "rating": 4.8,
+   "discount": 20,
+   "serves": 1
+  },
+  {
+   "food": "indian",
+   "platform": "Mrsool",
+   "restaurant": "Sample Indian C",
+   "price": 22,
+   "delivery": 8,
+   "rating": 4.4,
+   "discount": 10,
+   "serves": 1
+  },
+  {
+   "food": "chinese",
+   "platform": "Jahez",
+   "restaurant": "Sample Chinese A",
+   "price": 24,
+   "delivery": 4,
+   "rating": 4.0,
+   "discount": 15,
+   "serves": 1
+  },
+  {
+   "food": "chinese",
+   "platform": "HungerStation",
+   "restaurant": "Sample Chinese B",
+   "price": 28,
+   "delivery": 6,
+   "rating": 4.8,
+   "discount": 20,
+   "serves": 1
+  },
+  {
+   "food": "chinese",
+   "platform": "Mrsool",
+   "restaurant": "Sample Chinese C",
+   "price": 26,
+   "delivery": 8,
+   "rating": 4.4,
+   "discount": 10,
+   "serves": 1
+  },
+  {
+   "food": "healthy",
+   "platform": "Jahez",
+   "restaurant": "Sample Healthy A",
+   "price": 22,
+   "delivery": 4,
+   "rating": 4.0,
+   "discount": 15,
+   "serves": 1
+  },
+  {
+   "food": "healthy",
+   "platform": "HungerStation",
+   "restaurant": "Sample Healthy B",
+   "price": 26,
+   "delivery": 6,
+   "rating": 4.8,
+   "discount": 20,
+   "serves": 1
+  },
+  {
+   "food": "healthy",
+   "platform": "Mrsool",
+   "restaurant": "Sample Healthy C",
+   "price": 24,
+   "delivery": 8,
+   "rating": 4.4,
+   "discount": 10,
+   "serves": 1
+  },
+  {
+   "food": "pizza",
+   "platform": "Mrsool",
+   "restaurant": "Sample J",
+   "price": 38,
+   "delivery": 7,
+   "rating": 4.3,
+   "discount": 10,
+   "serves": 2
+  },
+  {
+   "food": "chicken",
+   "platform": "HungerStation",
+   "restaurant": "Sample K",
+   "price": 27,
+   "delivery": 5,
+   "rating": 4.8,
+   "discount": 10,
+   "serves": 1
+  },
+  {
+   "food": "mixed",
+   "platform": "Mrsool",
+   "restaurant": "Sample L",
+   "price": 50,
+   "delivery": 7,
+   "rating": 4.5,
+   "discount": 10,
+   "serves": 2
+  }
+ ]
+}

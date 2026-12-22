@@ -1,0 +1,143 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Luqma | لقمة</title><meta name="claude:search" content="Luqma is a bilingual Arabic and English food recommendation demo. Pick a food type or type a request to compare sample prices, delivery fees, ratings and offers. It has a warm gradient design with offer cards and a language switch.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--a:#fff8ee;--b:#fde3d6;--ink:#2f1224;--soft:#755566;--card:#fff;--line:#ecd5cc;--hot:#a3184b;--on:#fff;--sun:#f2a818;--ok:#0f7452}
+@media(prefers-color-scheme:dark){:root{--a:#1d0c18;--b:#341526;--ink:#fbeee8;--soft:#c9a9b8;--card:#2c1423;--line:#4d2a3d;--hot:#ff7fa6;--on:#2a0714;--ok:#72dbac}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(165deg,var(--a),var(--b)) fixed;color:var(--ink);font:16px/1.7 "IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:16px}
+header{position:relative;text-align:center;padding:64px 0 20px}
+h1{margin:0;font-size:clamp(3rem,11vw,4.6rem);line-height:1.25;color:var(--hot)}
+h1::after{content:"";display:block;width:56px;height:6px;border-radius:6px;background:var(--sun);margin:6px auto 0}
+#tag{margin:14px auto 0;max-width:34ch;font-size:1.15rem;color:var(--soft)}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#lang{position:absolute;top:4px;inset-inline-end:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 16px;font-weight:500}
+#log{display:flex;flex-direction:column;gap:12px;margin:8px 0 16px}
+.m{align-self:flex-start;max-width:88%;padding:12px 18px;background:var(--card);border:1px solid var(--line);border-radius:18px;border-start-start-radius:4px}
+.u{align-self:flex-end;background:var(--hot);border-color:var(--hot);color:var(--on);border-radius:18px;border-end-end-radius:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.c{display:flex;flex-direction:column;padding:18px;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--sun);border-radius:14px}
+.c b{font-size:1.1rem}.c div{color:var(--soft);font-size:.92rem}
+.c .price{color:var(--ink);font-size:2rem;font-weight:700;margin:8px 0 0}
+.c .rate{color:var(--ok);font-weight:700;margin:8px 0 12px}
+.c.sel{outline:3px solid var(--ok);outline-offset:-1px}
+.choose{margin-top:auto;padding:9px;border:0;border-radius:10px;background:var(--hot);color:var(--on);font-weight:700}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}
+form{display:flex;gap:8px}
+input{flex:1;min-width:0;padding:13px 18px;font-size:1.05rem;background:var(--a);border:1px solid var(--line);border-radius:14px}
+form button{background:var(--hot);color:var(--on);border:0;border-radius:14px;padding:0 24px;font-weight:700}
+.pick{display:flex;align-items:center;gap:10px;margin:14px 0 10px;font-weight:500}
+select{flex:1;min-width:0;padding:9px 14px;background:var(--a);border:1px solid var(--line);border-radius:12px}
+#chips{display:flex;flex-wrap:wrap;gap:8px}
+#chips button{background:transparent;border:1px solid var(--line);border-radius:30px;padding:6px 16px;font-size:.93rem}
+#chips button:hover{border-color:var(--hot);color:var(--hot)}
+footer{text-align:center;color:var(--soft);font-size:.83rem;margin:16px 0}
+</style></head><body><main>
+<header><button id="lang" type="button">English</button><h1>🍽️ لقمة</h1><p id="tag">قل وش تشتهي، وأنا أقارن السعر والتوصيل والتقييم.</p></header>
+<div id="log" aria-live="polite"></div>
+<section class="panel"><form id="f"><input id="q" dir="auto" maxlength="500" aria-label="طلبك" placeholder="أبي برجر أقل من 35" required><button>أرسل</button></form>
+<label class="pick"><span id="pickLabel">نوع الأكل:</span> <select id="food"><option value="">اختر من القائمة</option></select></label>
+<div id="chips"></div></section>
+<footer><span id="note">⚠️ بيانات تجريبية: المطاعم والأسعار والخصومات غير حقيقية، ولا يوجد ربط بمنصات التوصيل.</span> <span id="mode"></span></footer>
+</main><script>
+// Free demo agent: rules, no API. Keeps context for follow-up questions.
+let ctx={}, lang="ar";
+const L=(a,e)=>lang==="ar"?a:e;
+const label=k=>lang==="en"?k[0].toUpperCase()+k.slice(1):({burger:"برجر",pizza:"بيتزا",chicken:"دجاج",mixed:"مشكل",kabsa:"كبسة",salad:"سلطة",coffee:"قهوة"})[k]||WORDS[k].split("|")[0];
+const WORDS={"burger": "برجر|همبرقر", "pizza": "بيتزا", "chicken": "دجاج|بروست", "mixed": "مشكل", "pasta": "باستا|مكرونه|معكرونه", "shawarma": "شاورما|shawerma", "kabsa": "كبسه|رز|مندي", "grill": "مشويات|كباب|مشوي|kebab", "seafood": "بحري|سمك|روبيان|fish|shrimp", "sushi": "سوشي", "salad": "سلطه", "sandwich": "ساندويتش|سندويش", "breakfast": "فطور|فول", "dessert": "حلا|حلى|حلويات|كيك|sweet", "coffee": "قهوه|لاتيه|latte", "juice": "عصير|عصاير", "indian": "هندي|برياني|biryani", "chinese": "صيني|نودلز|noodle", "healthy": "صحي|دايت|diet"};
+
+function demoAgent(text,meals){
+  const t=text.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[أإآ]/g,"ا").toLowerCase();
+  const ar=lang==="ar", say=(a,e)=>ar?a:e, has=r=>r.test(t);
+  if(/اصناف|انواع|القائمه|القائمة|menu|categories/.test(t)) return {text:say("المتوفر: "+Object.keys(WORDS).map(label).join("، ")+". اختر من قائمة «نوع الأكل».","Available: "+Object.keys(WORDS).map(label).join(", ")+". Pick one from the food list."),items:[]};
+  const n={};
+  const norm=s=>s.replace(/[أإآ]/g,"ا").replace(/ة/g,"ه");
+  const food=Object.keys(WORDS).find(k=>norm(t).includes(k)||new RegExp(norm(WORDS[k])).test(norm(t))); if(food)n.food=food;
+  const pf=[["HungerStation",/hunger|هنقر/],["Jahez",/jahez|جاهز/],["Mrsool",/mrsool|مرسول/]].filter(x=>has(x[1])).map(x=>x[0]); if(pf.length)n.platforms=pf;
+  const b=t.match(/(?:under|below|budget|اقل من|تحت|ميزاني\S*)\D{0,8}(\d+)/); if(b)n.budget=+b[1]; else{const s=t.match(/(\d+)\s*(?:ريال|sar|sr)/); if(s)n.budget=+s[1];}
+  if(has(/two people|for 2|شخصين/))n.people=2;
+  if(has(/(5|five|خمس) ?(star|نجوم)/))n.min=5; else if(has(/high.*rat|best rat|top rat|تقييم/))n.min=4.5;
+  if(has(/deal|offer|discount|عرض|عروض|خصم/))n.sort="offers";
+  else if(has(/deliver|توصيل/))n.sort="delivery";
+  else if(has(/cheap|price|ارخص|سعر/))n.sort="total";
+  else if(n.min)n.sort="rating";
+  if(!Object.keys(n).length) return {text:say("ما عرفت الصنف. المتوفر: "+Object.values(WORDS).map(w=>w.split("|")[0]).join("، ")+". أو اذكر ميزانيتك.","I didn't recognise that dish. Available: "+Object.keys(WORDS).map(label).join(", ")+". Or tell me your budget."),items:[]};
+  const follow=has(/^\s*(و|طيب|what about|and\b|how about)/);
+  ctx=follow?{...ctx,...n}:n;
+  const q=ctx;
+  let r=meals.map(m=>({...m,total:+(m.price*(1-m.discount/100)+m.delivery).toFixed(2)}))
+    .filter(m=>(!q.food||m.food===q.food)&&(!q.platforms||q.platforms.includes(m.platform))&&(!q.budget||m.total<=q.budget)&&(!q.people||m.serves>=q.people)&&(!q.min||m.rating>=q.min)&&(q.sort!=="offers"||m.discount));
+  r.sort((a,c)=>q.sort==="rating"?c.rating-a.rating||a.total-c.total:q.sort==="offers"?c.discount-a.discount:q.sort==="delivery"?a.delivery-c.delivery:a.total-c.total);
+  if(!r.length&&q.budget){
+    const near=meals.filter(m=>!q.food||m.food===q.food).map(m=>({...m,total:+(m.price*(1-m.discount/100)+m.delivery).toFixed(2)})).sort((a,c)=>a.total-c.total).slice(0,3);
+    if(near.length)return {text:say(`ما فيه خيار مطابق ضمن ${q.budget} ريال. هذي أرخص الخيارات للصنف:`,`Nothing matches within ${q.budget} SAR. These are the cheapest for that dish:`),items:near};
+  }
+  if(!r.length) return {text:say("ما فيه خيار يطابق الشروط في البيانات التجريبية. ترفع الميزانية؟","No sample option matches. Raise the budget?"),items:[]};
+  const top=r[0];
+  const why=q.sort==="rating"?say("الأعلى تقييمًا","the highest rating"):q.sort==="offers"?say("أعلى خصم","the biggest discount"):q.sort==="delivery"?say("أقل رسوم توصيل","the lowest delivery fee"):say("أقل سعر نهائي مطابق","the lowest total that matches");
+  let msg=say(`أرشح ${top.restaurant} على ${top.platform} لأنه ${why}: ${top.total} ريال.`,`I suggest ${top.restaurant} on ${top.platform}: ${why}, ${top.total} SAR.`);
+  if(q.sort==="offers") return {text:q.food?say(`هذي ${r.slice(0,3).length} عروض ${label(q.food)}، اختر اللي يعجبك:`,"Here are the offers. Pick one:"):say("هذي أقوى العروض، اختر اللي يعجبك، أو حدد نوع الأكل من القائمة:","Top deals. Pick one, or choose a food type:"),items:r.slice(0,3)};
+  const alt=r.filter(m=>m.rating>top.rating&&m.total>=top.total&&m.total-top.total<=4).sort((a,c)=>c.rating-a.rating)[0];
+  if(alt){msg+=say(` وبزيادة ${(alt.total-top.total).toFixed(2)} ريال تاخذ ${alt.restaurant} بتقييم ${alt.rating}. القرار لك.`,` For ${(alt.total-top.total).toFixed(2)} SAR more, ${alt.restaurant} is rated ${alt.rating}. Your call.`);r=[top,alt,...r.filter(m=>m!==top&&m!==alt)];}
+  return {text:msg,items:r.slice(0,4)};
+}
+</script><script>
+const $=id=>document.getElementById(id), history_=[];
+const el=(tag,cls,text,parent)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;e.dir="auto";parent.append(e);return e};
+const data={"is_sample":true,"currency":"SAR","meals":[{"food":"burger","platform":"Jahez","restaurant":"Sample A","price":22,"delivery":5,"rating":3.8,"discount":15,"serves":1},{"food":"burger","platform":"HungerStation","restaurant":"Sample B","price":26,"delivery":5,"rating":5.0,"discount":20,"serves":1},{"food":"burger","platform":"Mrsool","restaurant":"Sample C","price":25,"delivery":8,"rating":4.4,"discount":10,"serves":1},{"food":"pizza","platform":"Jahez","restaurant":"Sample D","price":40,"delivery":6,"rating":4.5,"discount":25,"serves":2},{"food":"pizza","platform":"HungerStation","restaurant":"Sample E","price":35,"delivery":9,"rating":4.7,"discount":10,"serves":2},{"food":"chicken","platform":"Jahez","restaurant":"Sample F","price":24,"delivery":6,"rating":4.6,"discount":15,"serves":1},{"food":"chicken","platform":"Mrsool","restaurant":"Sample G","price":21,"delivery":9,"rating":4.1,"discount":20,"serves":1},{"food":"mixed","platform":"HungerStation","restaurant":"Sample H","price":48,"delivery":8,"rating":4.6,"discount":15,"serves":2},{"food":"mixed","platform":"Jahez","restaurant":"Sample I","price":52,"delivery":6,"rating":4.8,"discount":20,"serves":2},{"food":"pasta","platform":"Jahez","restaurant":"Sample Pasta A","price":16,"delivery":4,"rating":4.0,"discount":15,"serves":1},{"food":"pasta","platform":"HungerStation","restaurant":"Sample Pasta B","price":20,"delivery":6,"rating":4.8,"discount":20,"serves":1},{"food":"pasta","platform":"Mrsool","restaurant":"Sample Pasta C","price":18,"delivery":8,"rating":4.4,"discount":10,"serves":1},{"food":"shawarma","platform":"Jahez","restaurant":"Sample Shawarma A","price":10,"delivery":4,"rating":4.0,"discount":15,"serves":1},{"food":"shawarma","platform":"HungerStation","restaurant":"Sample Shawarma B","price":14,"delivery":6,"rating":4.8,"discount":20,"serves":1},{"food":"shawarma","platform":"Mrsool","restaurant":"Sample Shawarma C","price":12,"delivery":8,"rating":4.4,"discount":10,"serves":1},{"food":"kabsa","platform":"Jahez","restaurant":"Sample Kabsa A","price":22,"delivery":4,"rating":4.0,"discount":15,"serves":1},{"food":"kabsa","platform":"HungerStation","restaurant":"Sample Kabsa B","price":26,"delivery":6,"rating":4.8,"discount":20,"serves":1},{"food":"kabsa","platform":"Mrsool","restaurant":"Sample Kabsa C","price":24,"delivery":8,"rating":4.4,"discount":10,"serves":1},{"food":"grill","platform":"Jahez","restaurant":"Sample Grill A","price":30,"delivery":4,"rating":4.0,"discount":15,"serves":1},{"food":"grill","platform":"HungerStation","restaurant":"Sample Grill B","price":34,"delivery":6,"rating":4.8,"discount":20,"serves":1},{"food":"grill","platform":"Mrsool","restaurant":"Sample Grill C","price":32,"delivery":8,"rating":4.4,"discount":10,"serves":1},{"food":"seafood","platform":"Jahez","restaurant":"Sample Seafood A","price":34,"delivery":4,"rating":4.0,"discount":15,"serves":1},{"food":"seafood","platform":"HungerStation","restaurant":"Sample Seafood B","price":38,"delivery":6,"rating":4.8,"discount":20,"serves":1},{"food":"seafood","platform":"Mrsool","restaurant":"Sample Seafood C","price":36,"delivery":8,"rating":4.4,"discount":10,"serves":1},{"food":"sushi","platform":"Jahez","restaurant":"Sample Sushi A","price":38,"delivery":4,"rating":4.0,"discount":15,"serves":1},{"food":"sushi","platform":"HungerStation","restaurant":"Sample Sushi B","price":42,"delivery":6,"rating":4.8,"discount":20,"serves":1},{"food":"sushi","platform":"Mrsool","restaurant":"Sample Sushi C","price":40,"delivery":8,"rating":4.4,"discount":10,"serves":1},{"food":"salad","platform":"Jahez","restaurant":"Sample Salad A","price":16,"delivery":4,"rating":4.0,"discount":15,"serves":1},{"food":"salad","platform":"HungerStation","restaurant":"Sample Salad B","price":20,"delivery":6,"rating":4.8,"discount":20,"serves":1},{"food":"salad","platform":"Mrsool","restaurant":"Sample Salad C","price":18,"delivery":8,"rating":4.4,"discount":10,"serves":1},{"food":"sandwich","platform":"Jahez","restaurant":"Sample Sandwich A","price":12,"delivery":4,"rating":4.0,"discount":15,"serves":1},{"food":"sandwich","platform":"HungerStation","restaurant":"Sample Sandwich B","price":16,"delivery":6,"rating":4.8,"discount":20,"serves":1},{"food":"sandwich","platform":"Mrsool","restaurant":"Sample Sandwich C","price":14,"delivery":8,"rating":4.4,"discount":10,"serves":1},{"food":"breakfast","platform":"Jahez","restaurant":"Sample Breakfast A","price":14,"delivery":4,"rating":4.0,"discount":15,"serves":1},{"food":"breakfast","platform":"HungerStation","restaurant":"Sample Breakfast B","price":18,"delivery":6,"rating":4.8,"discount":20,"serves":1},{"food":"breakfast","platform":"Mrsool","restaurant":"Sample Breakfast C","price":16,"delivery":8,"rating":4.4,"discount":10,"serves":1},{"food":"dessert","platform":"Jahez","restaurant":"Sample Dessert A","price":15,"delivery":4,"rating":4.0,"discount":15,"serves":1},{"food":"dessert","platform":"HungerStation","restaurant":"Sample Dessert B","price":19,"delivery":6,"rating":4.8,"discount":20,"serves":1},{"food":"dessert","platform":"Mrsool","restaurant":"Sample Dessert C","price":17,"delivery":8,"rating":4.4,"discount":10,"serves":1},{"food":"coffee","platform":"Jahez","restaurant":"Sample Coffee A","price":11,"delivery":4,"rating":4.0,"discount":15,"serves":1},{"food":"coffee","platform":"HungerStation","restaurant":"Sample Coffee B","price":15,"delivery":6,"rating":4.8,"discount":20,"serves":1},{"food":"coffee","platform":"Mrsool","restaurant":"Sample Coffee C","price":13,"delivery":8,"rating":4.4,"discount":10,"serves":1},{"food":"juice","platform":"Jahez","restaurant":"Sample Juice A","price":9,"delivery":4,"rating":4.0,"discount":15,"serves":1},{"food":"juice","platform":"HungerStation","restaurant":"Sample Juice B","price":13,"delivery":6,"rating":4.8,"discount":20,"serves":1},{"food":"juice","platform":"Mrsool","restaurant":"Sample Juice C","price":11,"delivery":8,"rating":4.4,"discount":10,"serves":1},{"food":"indian","platform":"Jahez","restaurant":"Sample Indian A","price":20,"delivery":4,"rating":4.0,"discount":15,"serves":1},{"food":"indian","platform":"HungerStation","restaurant":"Sample Indian B","price":24,"delivery":6,"rating":4.8,"discount":20,"serves":1},{"food":"indian","platform":"Mrsool","restaurant":"Sample Indian C","price":22,"delivery":8,"rating":4.4,"discount":10,"serves":1},{"food":"chinese","platform":"Jahez","restaurant":"Sample Chinese A","price":24,"delivery":4,"rating":4.0,"discount":15,"serves":1},{"food":"chinese","platform":"HungerStation","restaurant":"Sample Chinese B","price":28,"delivery":6,"rating":4.8,"discount":20,"serves":1},{"food":"chinese","platform":"Mrsool","restaurant":"Sample Chinese C","price":26,"delivery":8,"rating":4.4,"discount":10,"serves":1},{"food":"healthy","platform":"Jahez","restaurant":"Sample Healthy A","price":22,"delivery":4,"rating":4.0,"discount":15,"serves":1},{"food":"healthy","platform":"HungerStation","restaurant":"Sample Healthy B","price":26,"delivery":6,"rating":4.8,"discount":20,"serves":1},{"food":"healthy","platform":"Mrsool","restaurant":"Sample Healthy C","price":24,"delivery":8,"rating":4.4,"discount":10,"serves":1},{"food":"pizza","platform":"Mrsool","restaurant":"Sample J","price":38,"delivery":7,"rating":4.3,"discount":10,"serves":2},{"food":"chicken","platform":"HungerStation","restaurant":"Sample K","price":27,"delivery":5,"rating":4.8,"discount":10,"serves":1},{"food":"mixed","platform":"Mrsool","restaurant":"Sample L","price":50,"delivery":7,"rating":4.5,"discount":10,"serves":2}]}; // keep in sync with data.json
+let busy=false;
+async function send(text){
+  if(busy||!text)return; busy=true;
+  el("div","m u",text,$("log")); const box=el("div","m",L("أبحث وأقارن…","Searching and comparing…"),$("log"));
+  history_.push({role:"user",content:text});
+  try{
+    let res;
+    try{const r=await fetch("api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history_.slice(-7)})});if(r.ok)res=await r.json()}catch{}
+    const ai=res?.mode==="ai";
+    if(!ai)res=demoAgent(text,data.meals);
+    $("mode").textContent=ai?L("الوضع: ذكاء اصطناعي","Mode: AI"):L("الوضع: تجريبي مجاني (قواعد)","Mode: free demo (rules)");
+    box.textContent=res.text; history_.push({role:"assistant",content:res.text.slice(0,1500)});
+    if(res.items.length){const g=el("div","cards","",$("log"));for(const m of res.items){const c=el("article","c","",g);
+      el("b","",m.restaurant,c);el("div","",m.platform+L("، ",", ")+label(m.food),c);el("div","price",m.total+L(" ريال"," SAR"),c);
+      el("div","",L(`الوجبة ${m.price} + التوصيل ${m.delivery}${m.discount?`، خصم ${m.discount}%`:""}`,`Meal ${m.price} + delivery ${m.delivery}${m.discount?`, ${m.discount}% off`:""}`),c);
+      el("div","rate",L(`★ ${m.rating} من 5`,`★ ${m.rating} of 5`),c);
+      el("button","choose",L("اختر هذا","Choose this"),c).onclick=()=>{
+        g.querySelectorAll(".c").forEach(x=>x.classList.toggle("sel",x===c));
+        g.note??=el("div","m","",$("log")); g.after(g.note);
+        g.note.textContent=L(`اخترت ${m.restaurant} على ${m.platform}، الإجمالي ${m.total} ريال. هذي تجربة فقط، ما ينرسل طلب حقيقي.`,`You chose ${m.restaurant} on ${m.platform}, total ${m.total} SAR. This is a demo; no real order is sent.`);
+      }}}
+    box.scrollIntoView({behavior:"smooth"});
+  }catch{box.textContent=L("صار خطأ غير متوقع. حدّث الصفحة وجرّب مرة ثانية.","Something went wrong. Refresh and try again.")}
+  busy=false;
+}
+$("f").onsubmit=e=>{e.preventDefault();send($("q").value.trim());$("q").value=""};
+const general=()=>lang==="ar"?["أبي أرخص برجر","اقترح وجبة أقل من 30 ريال","قارن رسوم التوصيل","مطاعم تقييمها عالي","وش أفضل العروض؟"]:["Find the cheapest burger","Suggest a meal under 30 SAR","Compare delivery fees","Find highly rated restaurants","Show me the best food deals"];
+function chips(list){$("chips").textContent="";list.forEach(s=>el("button","",s,$("chips")).onclick=()=>send(s))}
+function questions(k){
+  const x=label(k), rows=data.meals.filter(m=>m.food===k);
+  const limit=Math.ceil(Math.min(...rows.map(m=>m.price*(1-m.discount/100)+m.delivery))/5)*5+5;
+  if(lang==="en") return [`Cheapest ${x}`,`Top rated ${x}`,`Compare ${x} delivery fees`,`${x} under ${limit} SAR`,`${x} deals`];
+  return [`أبي أرخص ${x}`,`${x} أعلى تقييم`,`قارن رسوم توصيل ${x}`,`${x} أقل من ${limit} ريال`,...(rows.some(m=>m.discount)?[`عروض ${x}`]:[])];
+}
+const refresh=()=>chips($("food").value?questions($("food").value):general());
+function setLang(l){
+  lang=l; document.documentElement.lang=l; document.documentElement.dir=L("rtl","ltr");
+  $("lang").textContent=L("English","العربية");
+  document.querySelector("h1").textContent=L("🍽️ لقمة","🍽️ Luqma");
+  $("tag").textContent=L("قل وش تشتهي، وأنا أقارن السعر والتوصيل والتقييم.","Tell me what you crave. I compare price, delivery and rating.");
+  $("pickLabel").textContent=L("نوع الأكل:","Food type:");
+  $("q").placeholder=L("أبي برجر أقل من 35","Burger under 35 SAR");
+  $("q").setAttribute("aria-label",L("طلبك","Your request"));
+  document.querySelector("#f button").textContent=L("أرسل","Send");
+  $("note").textContent=L("⚠️ بيانات تجريبية: المطاعم والأسعار والخصومات غير حقيقية، ولا يوجد ربط بمنصات التوصيل.","⚠️ Sample data: restaurants, prices and offers are not real, and no delivery platform is connected.");
+  $("mode").textContent="";
+  const current=$("food").value;
+  $("food").length=0; $("food").add(new Option(L("اختر من القائمة","Choose from the list"),""));
+  Object.keys(WORDS).forEach(k=>$("food").add(new Option(label(k),k)));
+  $("food").value=current; refresh();
+}
+$("food").onchange=refresh;
+$("lang").onclick=()=>setLang(L("en","ar"));
+setLang("ar");
+</script></body></html>
