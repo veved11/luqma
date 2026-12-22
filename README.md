@@ -1,4 +1,6 @@
+<img src="banner.png" alt="Luqma" width="100%">
 <div align="center">
+
  
 # 🍽️ Luqma | لقمة
  
@@ -14,8 +16,7 @@ A project for the *Building AI Agent Systems* program, SDAIA Academy
  
 الـ Live Demo وضع تجريبي مجاني يعمل بقواعد، ووضع الوكيل بالذكاء الاصطناعي (Function Calling) يعمل محليًا بمفتاح OpenAI.
  
-<div align="center"><img src="docs/screenshot.png" alt="Luqma app" width="600"></div>
- 
+<div align="center"><img src="screenshot.png" alt="Luqma app" width="600"></div>
 > **Sample data only.** Restaurants, prices, ratings and offers are not real, and no delivery platform is integrated.
  
 ## Try it
