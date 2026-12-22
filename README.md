@@ -1,4 +1,4 @@
-<img src="banner.png" alt="Luqma: AI food recommendation agent" width="100%">
+<img src="banner.png" alt="Luqma" width="100%">
 
 <div align="center">
 
