@@ -21,7 +21,11 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 .c b{font-size:1.1rem}.c div{color:var(--soft);font-size:.92rem}
 .c .price{color:var(--ink);font-size:2rem;font-weight:700;margin:8px 0 0}
 .c .rate{color:var(--ok);font-weight:700;margin:8px 0 12px}
-.c.sel{outline:3px solid var(--ok);outline-offset:-1px}
+.c.best{background:var(--hot);border-color:var(--hot);color:var(--on)}
+.c.best div,.c.best .price,.c.best .rate{color:var(--on)}
+.c.best .choose{background:var(--on);color:var(--hot)}
+.c .tag{align-self:flex-start;margin-bottom:6px;padding:0 14px;border-radius:30px;background:var(--sun);color:#2f1224;font-weight:700;font-size:.85rem}
+.c.sel{outline:3px solid var(--ok);outline-offset:2px}
 .choose{margin-top:auto;padding:9px;border:0;border-radius:10px;background:var(--hot);color:var(--on);font-weight:700}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}
 form{display:flex;gap:8px}
@@ -77,10 +81,10 @@ function demoAgent(text,meals){
   const top=r[0];
   const why=q.sort==="rating"?say("الأعلى تقييمًا","the highest rating"):q.sort==="offers"?say("أعلى خصم","the biggest discount"):q.sort==="delivery"?say("أقل رسوم توصيل","the lowest delivery fee"):say("أقل سعر نهائي مطابق","the lowest total that matches");
   let msg=say(`أرشح ${top.restaurant} على ${top.platform} لأنه ${why}: ${top.total} ريال.`,`I suggest ${top.restaurant} on ${top.platform}: ${why}, ${top.total} SAR.`);
-  if(q.sort==="offers") return {text:q.food?say(`هذي ${r.slice(0,3).length} عروض ${label(q.food)}، اختر اللي يعجبك:`,"Here are the offers. Pick one:"):say("هذي أقوى العروض، اختر اللي يعجبك، أو حدد نوع الأكل من القائمة:","Top deals. Pick one, or choose a food type:"),items:r.slice(0,3)};
+  if(q.sort==="offers") return {quiet:true,text:q.food?say(`هذي ${r.slice(0,3).length} عروض ${label(q.food)}، اختر اللي يعجبك:`,"Here are the offers. Pick one:"):say("هذي أقوى العروض، اختر اللي يعجبك، أو حدد نوع الأكل من القائمة:","Top deals. Pick one, or choose a food type:"),items:r.slice(0,3)};
   const alt=r.filter(m=>m.rating>top.rating&&m.total>=top.total&&m.total-top.total<=4).sort((a,c)=>c.rating-a.rating)[0];
   if(alt){msg+=say(` وبزيادة ${(alt.total-top.total).toFixed(2)} ريال تاخذ ${alt.restaurant} بتقييم ${alt.rating}. القرار لك.`,` For ${(alt.total-top.total).toFixed(2)} SAR more, ${alt.restaurant} is rated ${alt.rating}. Your call.`);r=[top,alt,...r.filter(m=>m!==top&&m!==alt)];}
-  return {text:msg,items:r.slice(0,4)};
+  return {quiet:true,text:msg,items:r.slice(0,4)};
 }
 </script><script>
 const $=id=>document.getElementById(id), history_=[];
@@ -98,7 +102,8 @@ async function send(text){
     if(!ai)res=demoAgent(text,data.meals);
     $("mode").textContent=ai?L("الوضع: ذكاء اصطناعي","Mode: AI"):L("الوضع: تجريبي مجاني (قواعد)","Mode: free demo (rules)");
     box.textContent=res.text; history_.push({role:"assistant",content:res.text.slice(0,1500)});
-    if(res.items.length){const g=el("div","cards","",$("log"));for(const m of res.items){const c=el("article","c","",g);
+    if(res.items.length){const g=el("div","cards","",$("log")),low=Math.min(...res.items.map(m=>+m.total));for(const m of res.items){const best=+m.total===low,c=el("article",best?"c best":"c","",g);
+      if(best)el("span","tag",L("أقل سعر","Lowest price"),c);
       el("b","",m.restaurant,c);el("div","",m.platform+L("، ",", ")+label(m.food),c);el("div","price",m.total+L(" ريال"," SAR"),c);
       el("div","",L(`الوجبة ${m.price} + التوصيل ${m.delivery}${m.discount?`، خصم ${m.discount}%`:""}`,`Meal ${m.price} + delivery ${m.delivery}${m.discount?`, ${m.discount}% off`:""}`),c);
       el("div","rate",L(`★ ${m.rating} من 5`,`★ ${m.rating} of 5`),c);
@@ -107,7 +112,8 @@ async function send(text){
         g.note??=el("div","m","",$("log")); g.after(g.note);
         g.note.textContent=L(`اخترت ${m.restaurant} على ${m.platform}، الإجمالي ${m.total} ريال. هذي تجربة فقط، ما ينرسل طلب حقيقي.`,`You chose ${m.restaurant} on ${m.platform}, total ${m.total} SAR. This is a demo; no real order is sent.`);
       }}}
-    box.scrollIntoView({behavior:"smooth"});
+    const first=res.quiet&&res.items.length?box.nextElementSibling:box; if(first!==box)box.remove();
+    first.scrollIntoView({behavior:"smooth"});
   }catch{box.textContent=L("صار خطأ غير متوقع. حدّث الصفحة وجرّب مرة ثانية.","Something went wrong. Refresh and try again.")}
   busy=false;
 }
