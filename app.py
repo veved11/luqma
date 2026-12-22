@@ -23,11 +23,11 @@ db.executemany("INSERT INTO meals VALUES(:food,:platform,:restaurant,:price,:del
 def query(food=None, platforms=None, budget=None, people=None, min_rating=None):
     rows = [dict(r) for r in db.execute("SELECT * FROM meals")]
     for r in rows:
-        r["total"] = round(r["price"] * (1 - r["discount"] / 100) + r["delivery"], 2)
+        r["qty"] = -(-max(people or 1, 1) // r["serves"])  # meals needed, rounded up
+        r["total"] = round(r["price"] * r["qty"] * (1 - r["discount"] / 100) + r["delivery"], 2)
     return sorted((r for r in rows
         if (not food or r["food"] == food) and (not platforms or r["platform"] in platforms)
-        and (not budget or r["total"] <= budget) and (not people or r["serves"] >= people)
-        and (not min_rating or r["rating"] >= min_rating)), key=lambda r: r["total"])
+        and (not budget or r["total"] <= budget) and (not min_rating or r["rating"] >= min_rating)), key=lambda r: r["total"])
 
 def search_meals(**a): return query(**a)
 def search_restaurants(**a): return sorted(query(**a), key=lambda r: -r["rating"])
