@@ -5,6 +5,7 @@
 # 🍽️ Luqma | لقمة
 
 **مشروع ضمن برنامج «بناء أنظمة وكلاء الذكاء الاصطناعي» في أكاديمية سدايا**<br>
+- **Program Organizer:** @SDAIAAcademy | [أكاديمية سدايا](https://github.com/SDAIAAcademy)
 A project for the *Building AI Agent Systems* program, SDAIA Academy
 
 ## [▶ Live Demo — جرّب لقمة](https://veved11.github.io/luqma/)
