@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
 USE_AI = os.getenv("USE_AI", "false").lower() == "true"
 MODEL = os.getenv("OPENAI_MODEL", "gpt-5.4-nano")
