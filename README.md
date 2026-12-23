@@ -84,12 +84,9 @@ Open http://127.0.0.1:8000
 `index.html` holds its own copy of `data.json`; update both together.
  
 ## Cost and safety
- 
-- Default model `gpt-5.4-nano`: $0.20 input / $1.25 output per 1M tokens (checked Dec 2026).
-- Rough estimate, not measured: about $1 per 1,000 messages.
-- `DAILY_LIMIT` caps requests per day and resets on restart. Also set a budget in your OpenAI account.
-- Never commit `.env`. Add authentication before exposing the server publicly.
- 
+
+- The Live Demo is free. The AI mode uses a paid OpenAI key.
+- Never commit `.env`.
 ## Roadmap
  
 - Authorised delivery platform APIs in place of sample data
